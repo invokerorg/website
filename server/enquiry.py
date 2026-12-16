@@ -16,7 +16,9 @@ DATA = Path(ENV("DATA_DIR", "/var/lib/invoker-enquiry"))
 QUEUE, SENT = DATA / "queue", DATA / "sent"
 MAIL_TO = [a.strip() for a in ENV("MAIL_TO", "").split(",") if a.strip()]
 USER, PASSWORD = ENV("SMTP_USER", ""), ENV("SMTP_PASS", "")
-KINDS = {"Small-business project brief", "IT partner opportunity brief", "Technical project brief"}
+KINDS = {"Small-business project brief", "IT partner opportunity brief", "Technical project brief",
+         "AI agent brief", "Landing page brief", "Lead generation brief", "Product build brief",
+         "Blockchain prototype brief", "Referral introduction"}
 EMAIL = re.compile(r"[^@\s<>,;:\"]+@[^@\s<>,;:\"]+\.[^@\s<>,;:\"]+")
 KEEP_SENT_DAYS = 90
 hits, lock, wake = {}, threading.Lock(), threading.Event()
@@ -56,7 +58,7 @@ def deliver(path):
             m["From"], m["To"] = ENV("MAIL_FROM") or USER, to
             if EMAIL.fullmatch(rec["contact"]):
                 m["Reply-To"] = rec["contact"]
-            m.set_content(f"{rec['brief']}\n\nReceived: {rec['at']}\nReference: {rec['id']}\n")
+            m.set_content(f"{rec['brief']}\n\nCame from: {rec.get('source') or 'direct or unknown'}\nReceived: {rec['at']}\nReference: {rec['id']}\n")
             try:
                 s.send_message(m)
             except smtplib.SMTPRecipientsRefused:
@@ -107,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             d = json.loads(self.rfile.read(size))
             rec = {k: str(d.get(k) or "").replace("\x00", "").strip()[:n]
-                   for k, n in {"kind": 60, "name": 120, "contact": 200, "organization": 160, "brief": 12000}.items()}
+                   for k, n in {"kind": 60, "name": 120, "contact": 200, "organization": 160, "source": 240, "brief": 12000}.items()}
         except (ValueError, AttributeError):
             return self.reply(400, False)
         if d.get("website"):  # hidden field, filled only by bots

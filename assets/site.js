@@ -1,6 +1,18 @@
 // Public contact address. Briefs post to /api/enquiry; email and copy are the fallback.
 const CONTACT_EMAIL = 'hi@invokertech.com';
 
+// Remember which link or campaign opened this visit, for this tab only. No cookies, no third parties.
+const source = (() => {
+  const query = new URLSearchParams(location.search);
+  const found = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref']
+    .map((key) => [key.replace('utm_', ''), (query.get(key) || '').replace(/[^\w .-]/g, '').slice(0, 40)])
+    .filter(([, value]) => value).map(([key, value]) => `${key}=${value}`).join(' ');
+  try {
+    if (found) sessionStorage.setItem('source', found);
+    return sessionStorage.getItem('source') || '';
+  } catch { return found; }
+})();
+
 const form = document.querySelector('[data-brief]');
 if (form) {
   const out = document.querySelector('#brief-output');
@@ -22,7 +34,7 @@ if (form) {
     back.hidden = index === 0;
     next.textContent = last ? 'Send my brief' : 'Continue';
     if (focus) {
-      steps[index].querySelector('h3').focus({ preventScroll: true });
+      steps[index].querySelector('h2, h3').focus({ preventScroll: true });
       form.scrollIntoView({ block: 'start' });
     }
   };
@@ -61,7 +73,7 @@ if (form) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           kind: form.dataset.brief, name: f.get('name'), contact: f.get('contact'),
-          organization: f.get('organization'), website: f.get('website'), brief: out.value
+          organization: f.get('organization'), website: f.get('website'), brief: out.value, source
         })
       });
       sent = response.ok;
