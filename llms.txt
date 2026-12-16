@@ -1,0 +1,51 @@
+# Invoker Technologies
+
+> Technology and growth company in India that makes its own products and builds software, AI agents, landing pages and lead generation for clients. Started in 2017. Contact: hi@invokertech.com
+
+Scope and price are agreed in writing before work starts. Client names are kept private; similar demos with sample data are available on request.
+
+## Offers
+
+- [See a demo close to your work](https://invokertech.com/demo/): Ask Invoker for a working demo in your industry: clinics, manufacturing, trade, travel, AI agents and more. Shown with sample data.
+- [Enquiry, booking and payment systems for small business](https://invokertech.com/small-business/): We build your ordering, booking or quote-to-payment flow, connect your payment provider and help you improve follow-up after launch.
+- [AI agent development for one job at a time](https://invokertech.com/start/ai-agent/): An AI agent built for one real job in your business, with limits, testing and a person in charge.
+- [Blockchain prototype development](https://invokertech.com/start/blockchain/): Find out whether blockchain fits your problem, with a working prototype on a test network.
+- [Part-time CTO for founders and owners](https://invokertech.com/start/cto/): Part-time technology leadership for founders and owners: planning, reviews, hiring and oversight.
+- [Forward-deployed engineer for your team](https://invokertech.com/start/embedded-engineer/): An engineer who works inside your team, builds where the problem is and stays until people use it.
+- [Offers: AI agents, landing pages, leads and software](https://invokertech.com/start/): Six focused ways to start with Invoker: AI agents, landing pages, lead generation, product builds, blockchain prototypes and sales flows.
+- [Landing page design for ads and referrals](https://invokertech.com/start/landing-page/): One focused landing page for your ads, posts and referrals: offer, copy, design, form and measurement.
+- [Lead generation with page, campaign and follow-up](https://invokertech.com/start/lead-generation/): Offer, campaign, landing page and follow-up planned together, so your team gets enquiries it can act on.
+- [MVP and first product version development](https://invokertech.com/start/product-build/): Design and engineering for a first product release, from idea or prototype to software customers can use.
+- [Dedicated product team: design, engineering, AI](https://invokertech.com/start/team/): A joined-up team for design, engineering, AI and marketing, with one lead and clear terms.
+
+## Industries
+
+- [White-label AI and software delivery for agencies](https://invokertech.com/for/agencies/): AI, software, design and marketing capacity for agencies and IT firms, under your brand or alongside you.
+- [Booking, AI and software for clinics](https://invokertech.com/for/clinics/): Booking, reminders, clinic systems and campaign pages for dental, skin and specialist clinics.
+- [Software for food processors and manufacturers](https://invokertech.com/for/manufacturing/): Production, stock, dispatch, collections and dealer enquiries for food processors and manufacturers.
+- [Product, AI and CTO help for startups](https://invokertech.com/for/startups/): First releases, AI features, technical leadership and launches for founders.
+- [Software and AI for exporters and distributors](https://invokertech.com/for/trade-distribution/): Quotes, follow-up, stock, documents and buyer enquiries for exporters, importers and distributors.
+- [Booking and growth for travel, retreats and wellness](https://invokertech.com/for/travel-wellness/): Enquiries, bookings, deposits, guest care and campaigns for retreats, studios, hotels and travel planners.
+
+## Guides
+
+- [Do you need a blockchain?](https://invokertech.com/learn/do-you-need-blockchain/): A short test for whether a project needs a blockchain, and what to use when it does not.
+- [How to choose your first AI agent project](https://invokertech.com/learn/first-ai-agent/): A practical test for choosing a first AI agent: frequency, clear answers, low-risk mistakes and someone to check the work.
+- [What belongs in the first version of a product](https://invokertech.com/learn/first-product-version/): How to decide what to build first: name the risk, choose one user and one complete job, and leave the rest out on purpose.
+- [Practical guides to AI, products and growth](https://invokertech.com/learn/): Practical guides and learning notes from Invoker on AI, product development, smart finance and technology systems.
+- [Landing page checklist: before you pay for ads](https://invokertech.com/learn/landing-page-checklist/): Twelve checks to make before sending paid traffic to a landing page, from the offer and first screen to follow-up and tracking.
+- [Free sales-flow check](https://invokertech.com/tools/): Estimate your current enquiry-to-order conversion and see the value of one additional paid order. This free check runs in your browser.
+
+## Company
+
+- [AI and infrastructure](https://invokertech.com/ai-infrastructure/): Scoped AI, software, integration and infrastructure engagements with clear acceptance criteria.
+- [Join the collective](https://invokertech.com/collective/): For developers, designers, marketers, sales people and small agencies who want to bring in or deliver good work with Invoker.
+- [About Invoker, started in 2017](https://invokertech.com/company/): Invoker Technologies is a global product and technology company operating from India, combining product, design, software, data, AI and fintech expertise.
+- [Contact Invoker](https://invokertech.com/contact/): Contact Invoker Technologies about AI agents, software, landing pages, lead generation, technical leadership or partnership.
+- [AI, software and growth company in India](https://invokertech.com/): Invoker makes, incubates and spins off products, and gives clients specialist units for design, engineering, AI, blockchain, marketing and lead generation.
+- [IT partners](https://invokertech.com/it-partners/): A delivery partner for Indian IT services companies and integrators: AI, payment integration, custom software and infrastructure.
+- [AI, software, design and growth services](https://invokertech.com/offers/): Explore Invoker Technologies offers for business sales flows, AI agents, fintech software, local AI, infrastructure and IT delivery.
+- [Product design and development](https://invokertech.com/products/): Invoker develops its own products and partners with clients to research, design, build and operate digital products for global markets.
+- [Refer a client](https://invokertech.com/refer/): Introduce a business that needs technology or growth help. Referral terms are agreed in writing first.
+- [Get updates](https://invokertech.com/updates/): Short monthly notes from Invoker on AI, software, markets and growth.
+- [Industry experience since 2017](https://invokertech.com/work/): Industries and systems the Invoker team and its partners have worked on.
