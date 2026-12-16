@@ -16,9 +16,14 @@ DATA = Path(ENV("DATA_DIR", "/var/lib/invoker-enquiry"))
 QUEUE, SENT = DATA / "queue", DATA / "sent"
 MAIL_TO = [a.strip() for a in ENV("MAIL_TO", "").split(",") if a.strip()]
 USER, PASSWORD = ENV("SMTP_USER", ""), ENV("SMTP_PASS", "")
-KINDS = {"Small-business project brief", "IT partner opportunity brief", "Technical project brief",
-         "AI agent brief", "Landing page brief", "Lead generation brief", "Product build brief",
-         "Blockchain prototype brief", "Referral introduction"}
+KINDS = {
+         "AI agent brief", "Agencies and IT firms brief", "Blockchain prototype brief",
+         "Clinics and aesthetics brief", "Collective introduction", "Embedded engineer brief",
+         "Food and manufacturing brief", "IT partner opportunity brief", "Landing page brief",
+         "Lead generation brief", "Product build brief", "Product team brief",
+         "Referral introduction", "Small-business project brief", "Startups and product companies brief",
+         "Technical project brief", "Technology lead brief", "Trade, export and distribution brief",
+         "Travel, retreats and wellness brief", "Updates signup"}
 EMAIL = re.compile(r"[^@\s<>,;:\"]+@[^@\s<>,;:\"]+\.[^@\s<>,;:\"]+")
 KEEP_SENT_DAYS = 90
 hits, lock, wake = {}, threading.Lock(), threading.Event()

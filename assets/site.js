@@ -32,7 +32,7 @@ if (form) {
     document.querySelector('#step-count').textContent = `Step ${index + 1} of ${steps.length}`;
     document.querySelector('#privacy-note').hidden = !last;
     back.hidden = index === 0;
-    next.textContent = last ? 'Send my brief' : 'Continue';
+    next.textContent = last ? (form.dataset.button || 'Send my brief') : 'Continue';
     if (focus) {
       steps[index].querySelector('h2, h3').focus({ preventScroll: true });
       form.scrollIntoView({ block: 'start' });
@@ -65,7 +65,7 @@ if (form) {
     out.value = brief();
     next.disabled = back.disabled = true;
     send.hidden = true;
-    status.textContent = 'Sending your brief…';
+    status.textContent = form.dataset.sending || 'Sending your brief…';
     let sent = false;
     try {
       const response = await fetch('/api/enquiry', {
@@ -85,10 +85,10 @@ if (form) {
       form.querySelector('.progress').hidden = true;
       form.querySelector('.step-actions').hidden = true;
       document.querySelector('#privacy-note').hidden = true;
-      status.textContent = 'Thank you. We have received your brief. You can keep the copy above.';
+      status.textContent = form.dataset.thanks || 'Thank you. We have received your brief. You can keep the copy above.';
       form.scrollIntoView({ block: 'start' });
     } else {
-      status.textContent = `We could not send your brief. Please try again, copy it, or email it to ${CONTACT_EMAIL}.`;
+      status.textContent = `We could not send this. Please try again, or email ${CONTACT_EMAIL}.`;
       send.hidden = false;
       send.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(form.dataset.brief)}&body=${encodeURIComponent(out.value)}`;
     }
