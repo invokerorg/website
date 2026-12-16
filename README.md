@@ -34,3 +34,10 @@ Mail settings live only on the server, in `/etc/invoker-enquiry/env`. The sales-
 Work on a branch and open a pull request. A maintainer publishes reviewed `main` with `deploy/deploy.sh <ssh-host>`. Caddy and systemd files are in `server/`.
 
 Never commit keys, passwords, enquiry data, client names or unapproved claims.
+
+## Visual system
+
+- **Idea:** three pigments (research, engineering, growth) that mix where they overlap. `assets/field.js` draws them on any `<canvas data-bodies="research growth">`. Without WebGL, a still gradient shows. With reduced motion, one still frame shows.
+- **Colour:** cyan, violet and pink from the 2017 ribbon logo, on a pale cool ground. Tokens are at the top of `assets/site.css`.
+- **Type:** Anek Latin by Ek Type, self-hosted under the SIL Open Font License (`assets/fonts/OFL.txt`).
+- Client portals, sales material and demos do not belong in this site.
