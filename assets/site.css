@@ -86,7 +86,7 @@ canvas.live{background:none}
 .mix-result p{color:var(--ink-2)}
 @media (max-width:820px){
   .hero,.hero-home{min-height:0;padding-top:27rem}
-  .hero canvas,.hero-home canvas{top:8.4rem;height:18rem;--x:.5;--y:.5;--scale:.5}
+  .hero canvas,.hero-home canvas{top:8.4rem;height:18rem;--x:.5;--y:.47;--scale:.46}
   #mixer{grid-template-columns:1fr}.mix-result{justify-self:start}
 }
 
