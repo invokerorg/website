@@ -22,6 +22,11 @@ invokertech.com {
 		header Cache-Control "public, max-age=300"
 		file_server
 	}
+	handle_errors 404 {
+		root * /srv/invokertech/site
+		rewrite * /404.html
+		file_server
+	}
 }
 
 www.invokertech.com {

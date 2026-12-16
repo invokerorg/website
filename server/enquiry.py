@@ -4,6 +4,7 @@
 POST /api/enquiry (JSON) saves the enquiry to disk, then emails every MAIL_TO address.
 Unsent mail stays queued and is retried, including when SMTP is not configured yet.
 Settings (see enquiry.env.example): PORT DATA_DIR MAIL_TO MAIL_FROM SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS
+AUTO_REPLY=1 also sends the visitor a short receipt, at most one a day per address.
 """
 import json, os, re, smtplib, sys, threading, time, uuid
 from email.message import EmailMessage
@@ -18,15 +19,16 @@ MAIL_TO = [a.strip() for a in ENV("MAIL_TO", "").split(",") if a.strip()]
 USER, PASSWORD = ENV("SMTP_USER", ""), ENV("SMTP_PASS", "")
 KINDS = {
          "AI agent brief", "Agencies and IT firms brief", "Blockchain prototype brief",
-         "Clinics and aesthetics brief", "Collective introduction", "Embedded engineer brief",
-         "Food and manufacturing brief", "IT partner opportunity brief", "Landing page brief",
-         "Lead generation brief", "Product build brief", "Product team brief",
-         "Referral introduction", "Small-business project brief", "Startups and product companies brief",
-         "Technical project brief", "Technology lead brief", "Trade, export and distribution brief",
-         "Travel, retreats and wellness brief", "Updates signup"}
+         "Clinics and aesthetics brief", "Collective introduction", "Demo request",
+         "Embedded engineer brief", "Food and manufacturing brief", "General enquiry",
+         "IT partner opportunity brief", "Landing page brief", "Lead generation brief",
+         "Product build brief", "Product team brief", "Referral introduction",
+         "Small-business project brief", "Startups and product companies brief", "Technical project brief",
+         "Technology lead brief", "Trade, export and distribution brief", "Travel, retreats and wellness brief",
+         "Updates signup"}
 EMAIL = re.compile(r"[^@\s<>,;:\"]+@[^@\s<>,;:\"]+\.[^@\s<>,;:\"]+")
 KEEP_SENT_DAYS = 90
-hits, lock, wake = {}, threading.Lock(), threading.Event()
+hits, acked, lock, wake = {}, {}, threading.Lock(), threading.Event()
 
 
 def limited(ip):
@@ -46,6 +48,35 @@ def save(path, rec):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(rec, ensure_ascii=False))
     tmp.replace(path)
+
+
+def acknowledge(s, rec):
+    """One short receipt. It never repeats what the form contained, so it cannot be used to send someone else's words."""
+    body = ("Thank you for joining Invoker updates. We will write about once a month.\n\n"
+            "If you did not ask for this, reply \"remove\" and we will take you off the list.\n"
+            if rec["kind"] == "Updates signup" else
+            "Thank you for writing to Invoker. We have your message, and a person will read it and reply.\n\n"
+            "To add something, reply to this email. If you did not write to us, you can ignore it.\n")
+    m = EmailMessage()
+    m["Subject"] = "You are on the Invoker updates list" if rec["kind"] == "Updates signup" else "We have your message"
+    m["From"], m["To"] = f"Invoker <{ENV('MAIL_FROM') or USER}>", rec["contact"]
+    m["Auto-Submitted"] = "auto-replied"
+    m.set_content(body + "\nInvoker Technologies\nhttps://invokertech.com\n")
+    try:
+        s.send_message(m)
+    except (smtplib.SMTPException, OSError) as e:
+        print("receipt not sent", rec["id"], type(e).__name__, flush=True)
+
+
+def first_today(address):
+    with lock:
+        now = time.time()
+        for key in [k for k, v in acked.items() if v < now - 86400]:
+            del acked[key]
+        fresh = address not in acked and len(acked) < 100
+        if fresh:
+            acked[address] = now
+        return fresh
 
 
 def deliver(path):
@@ -71,6 +102,9 @@ def deliver(path):
                 continue
             rec["pending"].remove(to)
             save(path, rec)
+        if rec.pop("ack", False):  # removed first, so a failure can never cause repeat emails
+            save(path, rec)
+            acknowledge(s, rec)
     if not rec["pending"]:
         path.replace(SENT / path.name)
 
@@ -124,6 +158,8 @@ class Handler(BaseHTTPRequestHandler):
         if limited(self.headers.get("CF-Connecting-IP") or self.client_address[0]):
             return self.reply(429, False)
         rec.update(id=uuid.uuid4().hex[:10], at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), pending=MAIL_TO)
+        if ENV("AUTO_REPLY") == "1" and EMAIL.fullmatch(rec["contact"]) and first_today(rec["contact"].lower()):
+            rec["ack"] = True
         try:
             save(QUEUE / f"{int(time.time())}-{rec['id']}.json", rec)
         except OSError as e:

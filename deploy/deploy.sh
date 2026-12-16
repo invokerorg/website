@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 [ -z "$(git status --porcelain)" ] || { echo "Commit or discard local changes first."; exit 1; }
 git fetch -q origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "Local main differs from GitHub."; exit 1; }
+python3 deploy/seo.py --check
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 git archive HEAD | tar -x -C "$tmp"
 rm -rf "$tmp"/{server,deploy,README.md,.gitignore,.github}

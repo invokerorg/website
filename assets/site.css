@@ -243,3 +243,13 @@ footer.site nav a{text-decoration:none;justify-self:start}footer.site nav a:hove
 .sector-links li{border-top:1.5px solid var(--line)}
 .sector-links a{display:block;padding:1rem 0;font-size:clamp(1.4rem,2.5vw,2.1rem);font-weight:500;font-stretch:108%;letter-spacing:-.02em;line-height:1.1;text-decoration:none}
 .sector-links a:hover{text-decoration:underline;text-decoration-thickness:2px}
+
+/* Guides */
+.guide .hero{padding-bottom:clamp(2rem,4vw,3rem)}
+.guide .hero .hint{margin-top:1.5rem}
+.guide .block{padding-top:clamp(1rem,2vw,2rem)}
+.prose>*{max-width:44rem}
+.prose h2{font-size:clamp(1.5rem,2.6vw,2.1rem);margin:2.75rem 0 .9rem}
+.prose h2:first-child{margin-top:0}
+.prose p{font-size:1.125rem;line-height:1.65}
+@media(max-width:60rem){.guide .hero{padding-top:clamp(2rem,6vw,3rem)}}
