@@ -132,3 +132,4 @@ footer.site a{color:var(--ink-2);text-decoration:none;margin-right:1rem}
 @media (max-width:900px){.hero-grid,.tool-layout{grid-template-columns:1fr}.hero-card{max-width:34rem}.offer-grid{grid-template-columns:1fr}}
 @media (max-width:650px){.mini-grid{grid-template-columns:1fr}.final-cta-inner{align-items:flex-start;flex-direction:column}.proof-items{display:grid;grid-template-columns:1fr 1fr}.footer-links{grid-template-columns:1fr 1fr}}
 @media (max-width:420px){.proof-items{grid-template-columns:1fr}.result-stat{align-items:flex-start;flex-direction:column;gap:.3rem}}
+[hidden] { display: none !important; }

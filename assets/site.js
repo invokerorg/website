@@ -32,7 +32,9 @@ if (form) {
       });
       if (!response.ok) throw new Error('not accepted');
       status.textContent = 'Thank you. We have received your brief. You can keep the copy above.';
+      const copy = out.value;
       form.reset();
+      out.value = copy; // the copy sits inside the form, so reset clears it
     } catch {
       status.textContent = `We could not send your brief. Please copy it or email it to ${CONTACT_EMAIL}.`;
       send.hidden = false;
