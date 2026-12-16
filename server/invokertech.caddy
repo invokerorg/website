@@ -1,0 +1,32 @@
+# invokertech.com: static site, with /api/* sent to the enquiry service on 127.0.0.1:8210.
+# "tls internal" is for the period before DNS points here. Remove both lines after the
+# DNS switch so Caddy obtains a public certificate, then set Cloudflare to Full (strict).
+invokertech.com {
+	tls internal
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+		-Server
+	}
+	handle /api/* {
+		request_body {
+			max_size 32KB
+		}
+		reverse_proxy 127.0.0.1:8210
+	}
+	handle {
+		root * /srv/invokertech/site
+		header Cache-Control "public, max-age=300"
+		file_server
+	}
+}
+
+www.invokertech.com {
+	tls internal
+	redir https://invokertech.com{uri} permanent
+}

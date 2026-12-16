@@ -1,0 +1,36 @@
+# invokertech.com
+
+Public, buildless static site source. Pages are plain HTML, one shared CSS file and a small JavaScript file. No framework or third-party runtime is required.
+
+## Page map
+
+| Path | Purpose |
+| --- | --- |
+| `/` | Global product and technology company; primary project CTA |
+| `/offers/` | Product, design, software, data, AI, fintech, blockchain and delivery capabilities |
+| `/products/` | Invoker product development for owned ventures and client teams |
+| `/learn/` | Public AI, product and fintech learning material |
+| `/tools/` | Browser-only sales-flow check lead magnet |
+| `/small-business/` | India-focused enquiry-to-payment offer and brief |
+| `/it-partners/` | Referral, joint delivery and work-package route |
+| `/ai-infrastructure/` | Technical project qualification brief |
+| `/company/` | Company context and operating geography |
+| `/contact/` | Routes to the right project brief |
+
+## Local preview
+
+```sh
+cd site && python3 -m http.server 8765
+```
+
+## Enquiry forms
+
+Forms post to `/api/enquiry`, handled by `server/enquiry.py`. It saves each enquiry before replying, then emails every address in `MAIL_TO`. Mail that cannot be sent stays queued and is retried. Sent enquiries are deleted from the server after 90 days. If the service is unavailable, visitors can copy the brief or email `hi@invokertech.com`. The static preview has no form service, so it shows that fallback.
+
+Mail settings live only on the server, in `/etc/invoker-enquiry/env`. The sales-flow check runs in the browser and sends nothing.
+
+## Contributing and deployment
+
+Work on a branch and open a pull request. A maintainer publishes reviewed `main` with `deploy/deploy.sh <ssh-host>`. Caddy and systemd files are in `server/`.
+
+Never commit keys, passwords, enquiry data, client names or unapproved claims.

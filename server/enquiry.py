@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Enquiry endpoint for invokertech.com. Python standard library only.
+
+POST /api/enquiry (JSON) saves the enquiry to disk, then emails every MAIL_TO address.
+Unsent mail stays queued and is retried, including when SMTP is not configured yet.
+Settings (see enquiry.env.example): PORT DATA_DIR MAIL_TO MAIL_FROM SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS
+"""
+import json, os, re, smtplib, sys, threading, time, uuid
+from email.message import EmailMessage
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ENV = os.environ.get
+PORT = int(ENV("PORT", "8210"))
+DATA = Path(ENV("DATA_DIR", "/var/lib/invoker-enquiry"))
+QUEUE, SENT = DATA / "queue", DATA / "sent"
+MAIL_TO = [a.strip() for a in ENV("MAIL_TO", "").split(",") if a.strip()]
+USER, PASSWORD = ENV("SMTP_USER", ""), ENV("SMTP_PASS", "")
+KINDS = {"Small-business project brief", "IT partner opportunity brief", "Technical project brief"}
+EMAIL = re.compile(r"[^@\s<>,;:\"]+@[^@\s<>,;:\"]+\.[^@\s<>,;:\"]+")
+KEEP_SENT_DAYS = 90
+hits, lock, wake = {}, threading.Lock(), threading.Event()
+
+
+def limited(ip):
+    now = time.time()
+    with lock:
+        for key in [k for k, v in hits.items() if v[-1] < now - 3600]:
+            del hits[key]
+        blocked = False
+        for key, limit in ((ip, 6), ("all", 200)):
+            recent = [t for t in hits.get(key, []) if t > now - 3600]
+            blocked |= len(recent) >= limit
+            hits[key] = recent[-limit:] + [now]
+        return blocked
+
+
+def save(path, rec):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(rec, ensure_ascii=False))
+    tmp.replace(path)
+
+
+def deliver(path):
+    rec = json.loads(path.read_text())
+    with smtplib.SMTP(ENV("SMTP_HOST", "smtp.gmail.com"), int(ENV("SMTP_PORT", "587")), timeout=20) as s:
+        if ENV("SMTP_TLS", "1") == "1":
+            s.starttls()
+            s.login(USER, PASSWORD)
+        for to in list(rec["pending"]):  # one message each, so one bad address cannot block the other
+            m = EmailMessage()
+            m["Subject"] = " ".join(f"{rec['kind']}: {rec['organization'] or rec['name']}".split())
+            m["From"], m["To"] = ENV("MAIL_FROM") or USER, to
+            if EMAIL.fullmatch(rec["contact"]):
+                m["Reply-To"] = rec["contact"]
+            m.set_content(f"{rec['brief']}\n\nReceived: {rec['at']}\nReference: {rec['id']}\n")
+            try:
+                s.send_message(m)
+            except smtplib.SMTPRecipientsRefused:
+                print("recipient refused; will retry", rec["id"], flush=True)
+                continue
+            rec["pending"].remove(to)
+            save(path, rec)
+    if not rec["pending"]:
+        path.replace(SENT / path.name)
+
+
+def mailer():
+    while True:
+        if USER and PASSWORD and MAIL_TO:
+            for path in sorted(QUEUE.glob("*.json")):
+                try:
+                    deliver(path)
+                except Exception as e:
+                    print("mail failed; will retry:", type(e).__name__, flush=True)
+        for old in SENT.glob("*.json"):
+            if old.stat().st_mtime < time.time() - KEEP_SENT_DAYS * 86400:
+                old.unlink()
+        wake.wait(300)
+        wake.clear()
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 15
+
+    def reply(self, code, ok):
+        body = json.dumps({"ok": ok}).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        self.reply(*((200, True) if self.path == "/api/health" else (404, False)))
+
+    def do_POST(self):
+        if self.path != "/api/enquiry":
+            return self.reply(404, False)
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 20000 or "application/json" not in self.headers.get("Content-Type", ""):
+                raise ValueError
+            d = json.loads(self.rfile.read(size))
+            rec = {k: str(d.get(k) or "").replace("\x00", "").strip()[:n]
+                   for k, n in {"kind": 60, "name": 120, "contact": 200, "organization": 160, "brief": 12000}.items()}
+        except (ValueError, AttributeError):
+            return self.reply(400, False)
+        if d.get("website"):  # hidden field, filled only by bots
+            return self.reply(200, True)
+        if rec["kind"] not in KINDS or not (rec["name"] and rec["contact"] and rec["brief"]):
+            return self.reply(400, False)
+        if limited(self.headers.get("CF-Connecting-IP") or self.client_address[0]):
+            return self.reply(429, False)
+        rec.update(id=uuid.uuid4().hex[:10], at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), pending=MAIL_TO)
+        try:
+            save(QUEUE / f"{int(time.time())}-{rec['id']}.json", rec)
+        except OSError as e:
+            print("save failed:", type(e).__name__, flush=True)
+            return self.reply(500, False)
+        wake.set()
+        self.reply(200, True)
+
+    def log_message(self, *args):  # no visitor details in logs
+        pass
+
+
+if __name__ == "__main__":
+    if not MAIL_TO:
+        sys.exit("MAIL_TO is required")
+    for folder in (QUEUE, SENT):
+        folder.mkdir(parents=True, exist_ok=True)
+    threading.Thread(target=mailer, daemon=True).start()
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
