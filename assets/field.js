@@ -113,13 +113,13 @@ document.querySelectorAll('canvas[data-bodies]').forEach((c) => { try { start(c)
 const mixer = document.querySelector('#mixer');
 if (mixer) {
   const OUTCOMES = {
-    'research': ['A clear answer', 'We test whether an idea holds up, technically and commercially, before you pay to build it.'],
-    'engineering': ['Working software', 'We design, build and run the product, agent or system you have already decided on.'],
-    'growth': ['More from what you have', 'We find where customers drop off, then improve the offer, the pages and the follow-up.'],
-    'research engineering': ['A prototype people can try', 'We turn a new model, agent or protocol into something you can put in front of users.'],
-    'engineering growth': ['A sales system', 'We build the path from first enquiry to payment, then measure it and keep improving it.'],
-    'research growth': ['A sharper offer', 'We study customers and unit economics to work out what to sell, to whom and at what price.'],
-    'research engineering growth': ['A product with a business behind it', 'We take it from open question to working product to paying customers, as one team.']
+    'research': ['A clear answer', 'We test whether an idea holds up, technically and commercially, before you pay to build it.', 'Start a brief', 'contact/'],
+    'engineering': ['Working software', 'We design, build and run the product, agent or system you have already decided on.', 'See the product build offer', 'start/product-build/'],
+    'growth': ['More from what you have', 'We find where customers drop off, then improve the offer, the pages and the follow-up.', 'See the lead generation offer', 'start/lead-generation/'],
+    'research engineering': ['A prototype people can try', 'We turn a new model, agent or protocol into something you can put in front of users.', 'See the AI agent offer', 'start/ai-agent/'],
+    'engineering growth': ['A sales system', 'We build the path from first enquiry to payment, then measure it and keep improving it.', 'See the enquiry-to-payment offer', 'small-business/'],
+    'research growth': ['A sharper offer', 'We study customers and unit economics to work out what to sell, to whom and at what price.', 'See the landing page offer', 'start/landing-page/'],
+    'research engineering growth': ['A product with a business behind it', 'We take it from open question to working product to paying customers, as one team.', 'Start a brief', 'contact/']
   };
   const canvas = document.querySelector('#field');
   const boxes = [...mixer.querySelectorAll('input')];
@@ -129,6 +129,8 @@ if (mixer) {
     canvas.dataset.bodies = key;
     document.querySelector('#mix-name').textContent = OUTCOMES[key][0];
     document.querySelector('#mix-text').textContent = OUTCOMES[key][1];
+    const link = document.querySelector('#mix-link');
+    [link.textContent, link.href] = OUTCOMES[key].slice(2);
   };
   mixer.addEventListener('change', update);
   boxes.forEach((b) => { b.checked = true; });

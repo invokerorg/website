@@ -41,3 +41,9 @@ Never commit keys, passwords, enquiry data, client names or unapproved claims.
 - **Colour:** cyan, violet and pink from the 2017 ribbon logo, on a pale cool ground. Tokens are at the top of `assets/site.css`.
 - **Type:** Anek Latin by Ek Type, self-hosted under the SIL Open Font License (`assets/fonts/OFL.txt`).
 - Client portals, sales material and demos do not belong in this site.
+
+## Offer pages for ads and referrals
+
+`start/<offer>/` and `refer/` each have one offer and a two-step form. Add campaign details to any link and they arrive with the lead, for example `https://invokertech.com/start/ai-agent/?utm_source=linkedin&utm_campaign=jan`. For a referrer, use `?ref=<short-name>`; never put a client's name in a link. The details stay in the browser tab until the form is sent. There are no cookies or ad trackers.
+
+A new form needs its `data-brief` name added to `KINDS` in `server/enquiry.py`.
