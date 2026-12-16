@@ -43,9 +43,12 @@ def save(path, rec):
 
 def deliver(path):
     rec = json.loads(path.read_text())
-    with smtplib.SMTP(ENV("SMTP_HOST", "smtp.gmail.com"), int(ENV("SMTP_PORT", "587")), timeout=20) as s:
+    port = int(ENV("SMTP_PORT", "465"))
+    connect = smtplib.SMTP_SSL if port == 465 else smtplib.SMTP
+    with connect(ENV("SMTP_HOST", "smtp.mx.cloudflare.net"), port, timeout=20) as s:
         if ENV("SMTP_TLS", "1") == "1":
-            s.starttls()
+            if port != 465:
+                s.starttls()
             s.login(USER, PASSWORD)
         for to in list(rec["pending"]):  # one message each, so one bad address cannot block the other
             m = EmailMessage()

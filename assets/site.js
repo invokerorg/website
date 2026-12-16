@@ -6,21 +6,55 @@ if (form) {
   const out = document.querySelector('#brief-output');
   const status = document.querySelector('#brief-status');
   const send = document.querySelector('#send');
-  const submit = form.querySelector('[type="submit"]');
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = new FormData(form);
-    const lines = [form.dataset.brief];
-    for (const [k, v] of f.entries()) {
-      if (k === 'website') continue;
-      const label = form.querySelector(`[name="${k}"]`)?.closest('label')?.firstChild?.textContent?.trim() || k;
-      if (String(v).trim()) lines.push(`${label}: ${String(v).trim()}`);
+  const next = document.querySelector('#next');
+  const back = document.querySelector('#back');
+  const steps = [...form.querySelectorAll('.step')];
+  const bars = [...form.querySelectorAll('.progress i')];
+  let current = 0;
+
+  const show = (index, focus = true) => {
+    current = index;
+    steps.forEach((step, n) => { step.hidden = n !== index; });
+    bars.forEach((bar, n) => bar.classList.toggle('on', n <= index));
+    const last = index === steps.length - 1;
+    document.querySelector('#step-count').textContent = `Step ${index + 1} of ${steps.length}`;
+    document.querySelector('#privacy-note').hidden = !last;
+    back.hidden = index === 0;
+    next.textContent = last ? 'Send my brief' : 'Continue';
+    if (focus) {
+      steps[index].querySelector('h3').focus({ preventScroll: true });
+      form.scrollIntoView({ block: 'start' });
     }
-    out.value = lines.join('\n');
-    document.querySelector('#brief-result').hidden = false;
+  };
+
+  // Only the visible step is checked, so a hidden required field cannot block the form silently.
+  form.noValidate = true;
+  const valid = () => [...steps[current].querySelectorAll('input, textarea')].every((field) => field.reportValidity());
+
+  const brief = () => {
+    const lines = [form.dataset.brief];
+    for (const block of form.querySelectorAll('.step > label, .step > fieldset')) {
+      const pills = block.matches('fieldset');
+      const label = (pills ? block.querySelector('legend').textContent : block.firstChild.textContent).trim();
+      const value = pills
+        ? [...block.querySelectorAll('input:checked')].map((input) => input.value).join(', ')
+        : block.querySelector('input, textarea').value.trim();
+      if (value) lines.push(`${label}${label.endsWith('?') ? '' : ':'} ${value}`);
+    }
+    return lines.join('\n');
+  };
+
+  back.addEventListener('click', () => show(current - 1));
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!valid()) return;
+    if (current < steps.length - 1) { show(current + 1); return; }
+    const f = new FormData(form);
+    out.value = brief();
+    next.disabled = back.disabled = true;
     send.hidden = true;
-    submit.disabled = true;
     status.textContent = 'Sending your brief…';
+    let sent = false;
     try {
       const response = await fetch('/api/enquiry', {
         method: 'POST',
@@ -30,25 +64,28 @@ if (form) {
           organization: f.get('organization'), website: f.get('website'), brief: out.value
         })
       });
-      if (!response.ok) throw new Error('not accepted');
+      sent = response.ok;
+    } catch { /* handled below */ }
+    next.disabled = back.disabled = false;
+    document.querySelector('#brief-result').hidden = false;
+    if (sent) {
+      steps[current].hidden = true;
+      form.querySelector('.progress').hidden = true;
+      form.querySelector('.step-actions').hidden = true;
+      document.querySelector('#privacy-note').hidden = true;
       status.textContent = 'Thank you. We have received your brief. You can keep the copy above.';
-      const copy = out.value;
-      form.reset();
-      out.value = copy; // the copy sits inside the form, so reset clears it
-    } catch {
-      status.textContent = `We could not send your brief. Please copy it or email it to ${CONTACT_EMAIL}.`;
+      form.scrollIntoView({ block: 'start' });
+    } else {
+      status.textContent = `We could not send your brief. Please try again, copy it, or email it to ${CONTACT_EMAIL}.`;
       send.hidden = false;
       send.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(form.dataset.brief)}&body=${encodeURIComponent(out.value)}`;
-    } finally {
-      submit.disabled = false;
     }
-    status.scrollIntoView({ block: 'nearest' });
   });
-  document.querySelector('#copy')?.addEventListener('click', async () => {
-    out.select();
+  document.querySelector('#copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(out.value); status.textContent = 'Copied.'; }
-    catch { status.textContent = 'The brief is selected. Copy it with your keyboard or browser menu.'; }
+    catch { out.select(); status.textContent = 'The brief is selected. Copy it with your keyboard or browser menu.'; }
   });
+  show(0, false);
 }
 
 const salesCheck = document.querySelector('#sales-check');
