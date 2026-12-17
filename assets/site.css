@@ -253,3 +253,16 @@ footer.site nav a{text-decoration:none;justify-self:start}footer.site nav a:hove
 .prose h2:first-child{margin-top:0}
 .prose p{font-size:1.125rem;line-height:1.65}
 @media(max-width:60rem){.guide .hero{padding-top:clamp(2rem,6vw,3rem)}}
+
+/* Learning games */
+.game{max-width:56rem}
+.game h2:focus{outline:none}
+.game .scene{margin:1.1rem 0 1.6rem;font-size:1.25rem;line-height:1.45}
+.choices{display:grid;gap:.7rem}
+.choice{font:500 1.15rem/1.35 "Anek Latin",system-ui,sans-serif;text-align:left;color:var(--ink);background:transparent;border:1.5px solid #8d86b3;border-radius:1rem;padding:.95rem 1.2rem;cursor:pointer}
+.choice:hover:enabled{border-color:var(--ink)}
+.choice.wrong{border-style:dashed;color:var(--ink-2)}
+.choice.right,.choice.right:disabled{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.choice:disabled{cursor:default;color:var(--ink-2)}
+.verdict{min-height:3.2em;margin:1.3rem 0 1rem}
+.game .ticks{margin-top:1.5rem}

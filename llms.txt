@@ -34,6 +34,7 @@ Scope and price are agreed in writing before work starts. Client names are kept 
 - [What belongs in the first version of a product](https://invokertech.com/learn/first-product-version/): How to decide what to build first: name the risk, choose one user and one complete job, and leave the rest out on purpose.
 - [Practical guides to AI, products and growth](https://invokertech.com/learn/): Practical guides and learning notes from Invoker on AI, product development, smart finance and technology systems.
 - [Landing page checklist: before you pay for ads](https://invokertech.com/learn/landing-page-checklist/): Twelve checks to make before sending paid traffic to a landing page, from the offer and first screen to follow-up and tracking.
+- [Stuck at $100K: a startup growth game](https://invokertech.com/learn/stuck-at-100k/): A two-minute game for founders. Revenue has stopped growing. Make three calls on hiring, outreach and a quiet deal, and see why each one works or fails.
 - [Free sales-flow check](https://invokertech.com/tools/): Estimate your current enquiry-to-order conversion and see the value of one additional paid order. This free check runs in your browser.
 
 ## Company
